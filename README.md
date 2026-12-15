@@ -18,13 +18,15 @@
 
 ## 截图
 
-| 首页 | 预算仪表 | 账期回顾 |
-| --- | --- | --- |
-| ![首页](docs/screenshots/blue-theme-home.png) | ![预算仪表](docs/screenshots/budget-dashboard.png) | ![账期回顾](docs/screenshots/period-review-test.png) |
+以下截图均为当前最新版本（v1.3.0-test31）的实际界面：
 
-| 预算 + 消费日历 | 收支报表（恩格尔系数 / 分类占比） |
-| --- | --- |
-| ![预算与日历](docs/screenshots/integrated-budget-calendar.png) | ![收支报表](docs/screenshots/report-engel-mobile.png) |
+| 首页 | 记一笔 | 收支报表 |
+| --- | --- | --- |
+| <img src="docs/screenshots/home.png" width="250" alt="首页"> | <img src="docs/screenshots/entry.png" width="250" alt="记一笔"> | <img src="docs/screenshots/reports.png" width="250" alt="收支报表（恩格尔系数 / 分类占比）"> |
+
+| 账单明细 | 预算与消费日历 | 账期回顾 |
+| --- | --- | --- |
+| <img src="docs/screenshots/records.png" width="250" alt="账单明细"> | <img src="docs/screenshots/budget-calendar.png" width="250" alt="预算与消费日历"> | <img src="docs/screenshots/period-review.png" width="250" alt="账期回顾"> |
 
 ## 功能特性
 
