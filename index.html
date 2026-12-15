@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f3f7fc">
+  <meta name="description" content="简单、离线、数据留在设备上的个人账本">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css?v=1.3.0-test31">
+  <title>小账本</title>
+</head>
+<body>
+  <a class="skip-link" href="#mainContent">跳到主要内容</a>
+  <main class="app-shell" id="mainContent">
+    <header class="topbar">
+      <div class="topbar-brand">
+        <button type="button" class="menu-button" id="featureMenuButton" aria-label="打开功能区" aria-controls="featureDrawer" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <h1 id="appTitle">小账本</h1>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="icon-button" id="importButton" aria-label="导入账单" title="导入">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4"/><path d="M5 14v5h14v-5"/></svg>
+        </button>
+        <button type="button" class="icon-button" id="exportButton" aria-label="备份并导出账本" title="备份">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V5m0 0-4 4m4-4 4 4"/><path d="M5 15v4h14v-4"/></svg>
+        </button>
+        <button type="button" class="icon-button" id="settingsButton" aria-label="打开账本设置" title="设置">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.7 3.5h4.6l.6 2.2c.5.2.9.4 1.3.7l2.2-.6 2.3 4-1.6 1.6v1.4l1.6 1.6-2.3 4-2.2-.6c-.4.3-.8.5-1.3.7l-.6 2.2H9.7l-.6-2.2c-.5-.2-.9-.4-1.3-.7l-2.2.6-2.3-4 1.6-1.6v-1.4L3.3 9.8l2.3-4 2.2.6c.4-.3.8-.5 1.3-.7l.6-2.2Z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <section class="ledger-card" aria-labelledby="balanceTitle">
+      <div class="ledger-card-top">
+        <p id="balanceTitle" class="card-label">本期结余</p>
+        <div class="period-heading">
+          <div class="period-navigation">
+            <button type="button" id="previousPeriodButton" aria-label="查看上一账期">‹</button>
+            <button type="button" class="period-label-button" id="periodPickerButton" aria-haspopup="true" aria-expanded="false"><span id="monthLabel"></span></button>
+            <button type="button" id="nextPeriodButton" aria-label="查看下一账期">›</button>
+            <button type="button" class="return-current-button" id="returnCurrentButton" hidden>回到本期</button>
+          </div>
+          <div class="period-picker" id="periodPicker" hidden>
+            <header><button type="button" id="previousYearButton" aria-label="上一年">‹</button><strong id="periodPickerYear"></strong><button type="button" id="nextYearButton" aria-label="下一年">›</button></header>
+            <div class="period-month-grid" id="periodMonthGrid"></div>
+          </div>
+        </div>
+      </div>
+      <p class="balance" id="balance">¥&nbsp;0.00</p>
+      <div class="summary-row">
+        <div><span class="dot income-dot"></span><span>收入</span><strong id="incomeTotal">¥&nbsp;0.00</strong></div>
+        <div><span class="dot expense-dot"></span><span>支出</span><strong id="expenseTotal">¥&nbsp;0.00</strong></div>
+        <div class="budget-outside-summary"><span class="dot budget-outside-dot"></span><span id="budgetOutsideBalanceLabel">预算外结余</span><strong id="budgetOutsideBalance" aria-label="预算外结余未启用">未启用</strong></div>
+      </div>
+      <div class="ledger-budget" id="budgetPanel" aria-labelledby="budgetTitle">
+        <div class="ledger-budget-heading">
+          <p id="budgetTitle">预算剩余</p>
+          <button type="button" id="budgetSettingsButton" class="budget-settings-icon" aria-label="编辑预算" title="编辑预算" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2h-4V21a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9A1.7 1.7 0 0 0 3 14H2.8v-4H3a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1a1.7 1.7 0 0 0 1.9.3A1.7 1.7 0 0 0 10 3v-.2h4V3a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.2v4H21a1.7 1.7 0 0 0-1.6 1Z"/></svg></button>
+        </div>
+        <div id="budgetEmpty" class="budget-empty">
+          <p>设置预算后显示今日和本期仪表</p>
+          <button type="button" id="budgetEmptyButton">去设置</button>
+        </div>
+        <div id="budgetMeters" class="budget-meters" hidden>
+          <article class="mini-budget-gauge">
+            <svg viewBox="0 0 100 58" id="dailyBudgetTrack" role="progressbar" aria-label="今日预算剩余比例" aria-valuemin="0" aria-valuemax="100">
+              <path class="gauge-track" pathLength="100" d="M8 50A42 42 0 0 1 92 50"/>
+              <path class="gauge-value" id="dailyBudgetBar" pathLength="100" d="M8 50A42 42 0 0 1 92 50"/>
+            </svg>
+            <strong id="dailyBudgetRemaining">¥&nbsp;0.00</strong><span id="dailyBudgetLabel">今日剩余</span><p id="dailyBudgetDetail"></p>
+          </article>
+          <article class="mini-budget-gauge">
+            <svg viewBox="0 0 100 58" id="monthlyBudgetTrack" role="progressbar" aria-label="本期预算剩余比例" aria-valuemin="0" aria-valuemax="100">
+              <path class="gauge-track" pathLength="100" d="M8 50A42 42 0 0 1 92 50"/>
+              <path class="gauge-value" id="monthlyBudgetBar" pathLength="100" d="M8 50A42 42 0 0 1 92 50"/>
+            </svg>
+            <strong id="monthlyBudgetRemaining">¥&nbsp;0.00</strong><span>本期剩余</span><p id="monthlyBudgetDetail"></p>
+          </article>
+        </div>
+      </div>
+      <details class="spending-calendar" id="spendingCalendarDetails">
+        <summary><span>每日支出</span><strong id="calendarPeriodLabel"></strong></summary>
+        <div class="calendar-sheet">
+          <div class="calendar-period-navigation" aria-label="月历账期导航">
+            <button type="button" id="calendarPreviousPeriodButton" aria-label="查看上一账期">‹</button>
+            <button type="button" id="calendarPeriodPickerButton" aria-haspopup="true" aria-expanded="false"></button>
+            <button type="button" id="calendarNextPeriodButton" aria-label="查看下一账期">›</button>
+            <button type="button" id="calendarReturnCurrentButton" hidden>回到本期</button>
+          </div>
+          <div class="period-picker calendar-period-picker" id="calendarPeriodPicker" hidden>
+            <header><button type="button" id="calendarPreviousYearButton" aria-label="上一年">‹</button><strong id="calendarPeriodPickerYear"></strong><button type="button" id="calendarNextYearButton" aria-label="下一年">›</button></header>
+            <div class="period-month-grid" id="calendarPeriodMonthGrid"></div>
+          </div>
+          <div class="calendar-stat-toolbar">
+            <div class="calendar-stat-tabs" role="tablist" aria-label="支出统计口径">
+              <button type="button" role="tab" data-calendar-mode="budget" aria-selected="true" aria-controls="spendingCalendar">预算</button>
+              <button type="button" role="tab" data-calendar-mode="all" aria-selected="false" aria-controls="spendingCalendar">全部</button>
+            </div>
+            <p class="calendar-stat-total" aria-live="polite"><span>本期</span><strong id="calendarExpenseTotal">¥&nbsp;0.00</strong></p>
+          </div>
+          <div class="calendar-gesture-area" id="spendingCalendarViewport" role="tabpanel" aria-label="预算支出日历">
+            <div class="calendar-weekdays" aria-hidden="true"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+            <div class="calendar-grid" id="spendingCalendar" aria-label="本期每日支出日历"></div>
+          </div>
+          <p class="calendar-help" id="calendarHelp">仅统计计入本期预算的支出。</p>
+          <details class="branch-budget-panel" id="branchBudgetPanel" hidden>
+            <summary><span>分类预算</span><strong id="branchBudgetSummary"></strong></summary>
+            <div class="branch-budget-list" id="branchBudgetDashboard"></div>
+          </details>
+        </div>
+      </details>
+    </section>
+
+    <section class="section-heading">
+      <div><p class="eyebrow">流水</p><h2>最近记录</h2></div>
+      <button type="button" class="text-button" id="clearButton">清空</button>
+    </section>
+    <section class="search-panel" aria-label="搜索和筛选账目">
+      <label class="search-field" for="searchInput">
+        <span aria-hidden="true">⌕</span>
+        <input id="searchInput" name="search" type="search" placeholder="搜索备注、分类或细分类" autocomplete="off">
+      </label>
+      <fieldset class="filter-type">
+        <legend class="sr-only">收支筛选</legend>
+        <label><input type="radio" name="filterType" value="all" checked><span>全部</span></label>
+        <label><input type="radio" name="filterType" value="expense"><span>支出</span></label>
+        <label><input type="radio" name="filterType" value="income"><span>收入</span></label>
+      </fieldset>
+      <details class="filter-details" id="filterDetails">
+        <summary>更多筛选 <span id="activeFilterCount"></span></summary>
+        <div class="filter-grid">
+          <label class="field">分类
+            <select id="filterCategory" name="filterCategory"></select>
+          </label>
+          <label class="field">日期
+            <input id="filterDate" name="filterDate" type="date">
+          </label>
+          <button type="button" class="reset-filter-button" id="resetFiltersButton">清除全部筛选</button>
+        </div>
+      </details>
+      <p class="result-summary" id="resultSummary" aria-live="polite"></p>
+    </section>
+    <section id="transactionList" class="transaction-list" aria-live="polite"></section>
+  </main>
+
+  <div class="feature-drawer-layer" id="featureDrawerLayer" hidden>
+    <button type="button" class="feature-drawer-backdrop" id="featureDrawerBackdrop" aria-label="关闭功能区"></button>
+    <aside class="feature-drawer" id="featureDrawer" aria-label="功能菜单" aria-hidden="true">
+      <header class="feature-drawer-head">
+        <span aria-hidden="true"></span>
+        <button type="button" class="drawer-close-button" id="closeFeatureDrawerButton" aria-label="关闭功能区">×</button>
+      </header>
+      <p class="feature-drawer-help">以后新增的工具会集中放在这里。</p>
+      <nav class="feature-nav" aria-label="功能区选项">
+        <button type="button" class="feature-nav-item is-current" aria-current="page"><span class="feature-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 11 9-8 9 8M5 10v11h14V10M9 21v-7h6v7"/></svg></span><span><strong>账本首页</strong><small>当前页面</small></span><i aria-hidden="true">›</i></button>
+        <button type="button" class="feature-nav-item" id="periodReviewButton"><span class="feature-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3v3M18 3v3M4 8h16M5 5h14a2 2 0 0 1 2 2v13H3V7a2 2 0 0 1 2-2Z"/><path d="M8 12h3v3H8zM13 12h3M13 16h3"/></svg></span><span><strong>账期回顾</strong><small>浏览以前月份</small></span><i aria-hidden="true">›</i></button>
+        <button type="button" class="feature-nav-item" id="reportsButton"><span class="feature-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><span><strong>收支报表</strong><small>趋势与分类分析</small></span><i aria-hidden="true">›</i></button>
+        <button type="button" class="feature-nav-item" id="recurringBillsButton"><span class="feature-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 7h-9a6 6 0 1 0 5.7 8M20 7l-3-3M20 7l-3 3"/><path d="M4 17h9a6 6 0 0 0 5.7-8M4 17l3 3M4 17l3-3"/></svg></span><span><strong>定期账单</strong><small>每月提醒与记账</small></span><i aria-hidden="true">›</i></button>
+        <button type="button" class="feature-nav-item" id="savingsGoalsButton"><span class="feature-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span><span><strong>储蓄目标</strong><small>跟踪目标进度</small></span><i aria-hidden="true">›</i></button>
+      </nav>
+    </aside>
+  </div>
+
+  <button type="button" class="add-button" id="openFormButton" aria-label="记一笔"><span aria-hidden="true">＋</span> 记一笔</button>
+
+  <div class="undo-toast" id="undoToast" role="status" aria-live="polite" hidden>
+    <span id="undoMessage">已删除 1 笔记录</span>
+    <button type="button" id="undoButton">撤销</button>
+  </div>
+
+  <dialog id="entryDialog" aria-labelledby="entryDialogTitle">
+    <form id="entryForm" method="dialog">
+      <div class="dialog-head">
+        <div class="entry-dialog-heading"><h2 id="entryDialogTitle">记一笔</h2></div>
+        <button type="button" class="close-button" id="closeFormButton" aria-label="关闭">×</button>
+      </div>
+
+      <fieldset class="type-switch">
+        <legend class="sr-only">收支类型</legend>
+        <label><input type="radio" name="type" value="expense" checked><span>支出</span></label>
+        <label><input type="radio" name="type" value="income"><span>收入</span></label>
+      </fieldset>
+
+      <section class="category-disclosure-panel category-panel-flat">
+          <fieldset class="category-field" id="entryCategoryField">
+            <legend>选择分类</legend>
+            <div id="categoryOptions" class="category-grid"></div>
+            <div class="subcategory-panel" id="subcategoryPanel" role="group" aria-labelledby="subcategoryTitle" hidden>
+              <div class="subcategory-heading">
+                <strong id="subcategoryTitle">选择细分类</strong>
+                <small>可不细分</small>
+              </div>
+              <div class="subcategory-options" id="subcategoryOptions"></div>
+              <input id="subcategory" name="subcategory" type="hidden" value="">
+            </div>
+            <p class="category-help" id="categoryHelp" aria-live="polite">先选分类，再点一次展开细分类</p>
+          </fieldset>
+          <label class="field compact-note-field category-note-field">备注（选填）
+            <input id="note" name="note" maxlength="30">
+          </label>
+      </section>
+
+      <label class="field amount-field">金额
+        <div><span>¥</span><input id="amount" name="amount" type="text" inputmode="none" value="0" readonly required aria-describedby="calculatorHistory"></div>
+      </label>
+      <section class="calculator" aria-label="金额计算器">
+        <p class="calculator-history" id="calculatorHistory" aria-live="polite">直接输入金额，或进行计算</p>
+        <div class="calculator-grid">
+          <button type="button" class="calc-key calc-action calc-wide" data-calc="clear">AC</button>
+          <button type="button" class="calc-key calc-action calc-wide" data-calc="backspace" aria-label="删除最后一位">删除</button>
+          <button type="button" class="calc-key" data-calc="digit" data-value="7">7</button>
+          <button type="button" class="calc-key" data-calc="digit" data-value="8">8</button>
+          <button type="button" class="calc-key" data-calc="digit" data-value="9">9</button>
+          <button type="button" class="calc-key calc-operator" data-calc="operator" data-value="−">−</button>
+          <button type="button" class="calc-key" data-calc="digit" data-value="4">4</button>
+          <button type="button" class="calc-key" data-calc="digit" data-value="5">5</button>
+          <button type="button" class="calc-key" data-calc="digit" data-value="6">6</button>
+          <button type="button" class="calc-key calc-operator" data-calc="operator" data-value="+">+</button>
+          <button type="button" class="calc-key" data-calc="digit" data-value="1">1</button>
+          <button type="button" class="calc-key" data-calc="digit" data-value="2">2</button>
+          <button type="button" class="calc-key" data-calc="digit" data-value="3">3</button>
+          <button type="submit" class="calc-key calc-confirm entry-save-button">确认</button>
+          <button type="button" class="calc-key calc-zero" data-calc="digit" data-value="0">0</button>
+          <button type="button" class="calc-key" data-calc="decimal">.</button>
+        </div>
+      </section>
+      <label class="field">日期
+        <input id="date" name="date" type="date" required>
+      </label>
+      <section class="entry-accounting" aria-labelledby="entryAccountingTitle">
+        <div class="entry-accounting-head">
+          <strong id="entryAccountingTitle">统计归属</strong>
+          <span>默认同时计入</span>
+        </div>
+        <label class="entry-toggle-row">
+          <span class="entry-toggle-copy"><strong>计入收支统计</strong><small>影响本期收入、支出、结余和报表</small></span>
+          <span class="entry-toggle-control"><input id="includeInStats" name="includeInStats" type="checkbox" role="switch" checked><i aria-hidden="true"></i></span>
+        </label>
+        <label class="entry-toggle-row" id="includeInBudgetRow">
+          <span class="entry-toggle-copy"><strong>计入本期预算</strong><small id="includeInBudgetHelp">影响预算仪表、分类预算和消费日历</small></span>
+          <span class="entry-toggle-control"><input id="includeInBudget" name="includeInBudget" type="checkbox" role="switch" aria-describedby="includeInBudgetHelp" checked><i aria-hidden="true"></i></span>
+        </label>
+      </section>
+    </form>
+  </dialog>
+
+  <dialog id="settingsDialog" class="settings-dialog" data-mode="all" aria-labelledby="settingsDialogTitle">
+    <form id="settingsForm" method="dialog">
+      <div class="dialog-head">
+        <div><p class="eyebrow" id="settingsDialogEyebrow">周期与个性化</p><h2 id="settingsDialogTitle">账本设置</h2></div>
+        <button type="button" class="close-button" id="closeSettingsButton" aria-label="关闭">×</button>
+      </div>
+      <div class="settings-scroll-area">
+        <p class="settings-help" id="settingsDialogHelp">在这里修改账本名称、记账周期和页面外观。所有设置只保存在当前设备。</p>
+        <div class="settings-bookmark-workspace">
+        <nav class="settings-bookmarks" aria-label="设置分类" role="tablist" aria-orientation="vertical">
+          <button type="button" class="settings-bookmark is-active" id="settingsTabBasic" role="tab" aria-selected="true" aria-controls="settingsPanelBasic" data-settings-tab="basic"><span>01</span><strong>基础信息</strong></button>
+          <button type="button" class="settings-bookmark" id="settingsTabBudget" role="tab" aria-selected="false" aria-controls="settingsPanelBudget" data-settings-tab="budget" tabindex="-1"><span>02</span><strong>预算设置</strong></button>
+          <button type="button" class="settings-bookmark" id="settingsTabTheme" role="tab" aria-selected="false" aria-controls="settingsPanelTheme" data-settings-tab="theme" tabindex="-1"><span>03</span><strong>主题背景</strong></button>
+          <button type="button" class="settings-bookmark" id="settingsTabWidget" role="tab" aria-selected="false" aria-controls="settingsPanelWidget" data-settings-tab="widget" tabindex="-1"><span>04</span><strong>小组件</strong></button>
+        </nav>
+        <div class="settings-panel-stack">
+      <div class="settings-panel is-active" id="settingsPanelBasic" role="tabpanel" aria-labelledby="settingsTabBasic" data-settings-panel="basic">
+      <section class="settings-section" aria-labelledby="ledgerSettingsTitle">
+        <h3 id="ledgerSettingsTitle">基础信息</h3>
+        <label class="field">账本名称
+          <input id="bookTitle" name="bookTitle" maxlength="16" required>
+        </label>
+        <label class="field">账本开始日期
+          <input id="bookStartDate" name="bookStartDate" type="date" required>
+        </label>
+      </section>
+
+      <section class="settings-section" aria-labelledby="soundSettingsTitle">
+        <h3 id="soundSettingsTitle">操作音效</h3>
+        <div class="sound-setting-row">
+          <div><strong>声音反馈</strong><small>只在保存、删除和目标达成等关键操作时播放</small></div>
+          <label class="sound-toggle"><input id="soundEnabled" name="soundEnabled" type="checkbox"><span aria-hidden="true"></span><em class="sr-only">启用操作音效</em></label>
+        </div>
+        <label class="sound-volume-control" for="soundVolume"><span><strong>音量</strong><output id="soundVolumeValue" for="soundVolume">30%</output></span><input id="soundVolume" name="soundVolume" type="range" min="0" max="100" step="5" value="30"></label>
+      </section>
+      </div>
+
+      <div class="settings-panel" id="settingsPanelBudget" role="tabpanel" aria-labelledby="settingsTabBudget" data-settings-panel="budget" hidden>
+      <section class="settings-section" id="budgetSettingsSection" aria-labelledby="budgetSettingsTitle">
+        <h3 id="budgetSettingsTitle">预算设置</h3>
+        <div class="setting-switch-row">
+          <div><strong>启用预算</strong><small>关闭后保留金额和预算组，下次开启可继续使用</small></div>
+          <label class="sound-toggle"><input id="budgetEnabled" name="budgetEnabled" type="checkbox"><span aria-hidden="true"></span><em class="sr-only">启用预算</em></label>
+        </div>
+        <label class="field">预算周期
+          <select id="cycleStartDay" name="cycleStartDay" required></select>
+        </label>
+        <p class="period-preview" id="periodPreview"></p>
+        <fieldset class="budget-controls" id="budgetControls">
+        <label class="field">每月预算
+          <input id="monthlyBudget" name="monthlyBudget" type="number" inputmode="decimal" min="0" step="0.01">
+        </label>
+        <div class="setting-switch-row">
+          <div><strong>超支提醒</strong><small>预算用尽或预算组超支时显示醒目提醒</small></div>
+          <label class="sound-toggle"><input id="budgetOverspendAlert" name="budgetOverspendAlert" type="checkbox"><span aria-hidden="true"></span><em class="sr-only">启用超支提醒</em></label>
+        </div>
+        <p class="period-preview" id="dailyBudgetPreview"></p>
+        <div class="branch-editor">
+          <div class="branch-editor-heading">
+            <h4>分类预算组</h4>
+            <span id="branchAllocationSummary">未分配 ¥&nbsp;0.00</span>
+          </div>
+          <div class="branch-add-row">
+            <label class="field">预算金额
+              <input id="branchAmount" name="branchAmount" type="number" inputmode="decimal" min="0.01" step="0.01">
+            </label>
+            <fieldset class="branch-category-picker">
+              <legend>包含分类（可多选）</legend>
+              <div class="branch-category-options" id="branchCategoryOptions"></div>
+            </fieldset>
+            <label class="field branch-name-field">预算组名称（选填）
+              <input id="branchName" name="branchName" type="text" maxlength="20" placeholder="例如 日常消费">
+            </label>
+            <button type="button" class="reset-button" id="addBudgetBranch">添加预算组</button>
+          </div>
+          <div class="branch-edit-list" id="budgetBranchList"></div>
+        </div>
+        </fieldset>
+      </section>
+      </div>
+
+      <div class="settings-panel" id="settingsPanelTheme" role="tabpanel" aria-labelledby="settingsTabTheme" data-settings-panel="theme" hidden>
+      <section class="settings-section" aria-labelledby="appearanceSettingsTitle">
+        <h3 id="appearanceSettingsTitle">主题与背景</h3>
+        <fieldset class="theme-mode" id="themeMode">
+          <legend>颜色主题</legend>
+          <label><input type="radio" name="paletteMode" value="default" checked><span>账本蓝</span></label>
+          <label><input type="radio" name="paletteMode" value="custom"><span>自定义色号</span></label>
+        </fieldset>
+        <fieldset class="palette-presets">
+          <legend>一键配色</legend>
+          <div class="palette-preset-grid">
+            <button type="button" data-palette-preset="vitality" aria-pressed="false"><span class="preset-colors"><i style="--swatch:#245BA8"></i><i style="--swatch:#2F9B8F"></i><i style="--swatch:#D85C5C"></i></span><strong>账本蓝</strong></button>
+            <button type="button" data-palette-preset="sky" aria-pressed="false"><span class="preset-colors"><i style="--swatch:#247BA0"></i><i style="--swatch:#8EDCE6"></i><i style="--swatch:#FF6B6B"></i></span><strong>晴空蓝</strong></button>
+            <button type="button" data-palette-preset="peach" aria-pressed="false"><span class="preset-colors"><i style="--swatch:#D96C3F"></i><i style="--swatch:#FFD27D"></i><i style="--swatch:#E54B4B"></i></span><strong>蜜桃橙</strong></button>
+            <button type="button" data-palette-preset="berry" aria-pressed="false"><span class="preset-colors"><i style="--swatch:#9B4D72"></i><i style="--swatch:#F2A7C3"></i><i style="--swatch:#E05263"></i></span><strong>莓果粉</strong></button>
+          </div>
+        </fieldset>
+        <details class="palette-options" id="paletteOptions" hidden>
+          <summary><span>高级分区调色</span><small>分别设置 7 个区域</small></summary>
+          <div class="palette-options-grid">
+          <label><span>页面背景</span><span class="color-code-control"><input id="pageColorHex" class="color-hex" type="text" inputmode="text" maxlength="7" aria-label="页面背景色号"><input id="pageColor" name="pageColor" type="color" aria-label="页面背景颜色"></span></label>
+          <label><span>结余卡片</span><span class="color-code-control"><input id="ledgerColorHex" class="color-hex" type="text" inputmode="text" maxlength="7" aria-label="结余卡片色号"><input id="ledgerColor" name="ledgerColor" type="color" aria-label="本期结余卡片颜色"></span></label>
+          <label><span>预算仪表</span><span class="color-code-control"><input id="gaugeColorHex" class="color-hex" type="text" inputmode="text" maxlength="7" aria-label="预算仪表色号"><input id="gaugeColor" name="gaugeColor" type="color" aria-label="预算仪表背景颜色"></span></label>
+          <label><span>流水卡片</span><span class="color-code-control"><input id="surfaceColorHex" class="color-hex" type="text" inputmode="text" maxlength="7" aria-label="流水卡片色号"><input id="surfaceColor" name="surfaceColor" type="color" aria-label="流水记录卡片颜色"></span></label>
+          <label><span>按钮与选中</span><span class="color-code-control"><input id="accentColorHex" class="color-hex" type="text" inputmode="text" maxlength="7" aria-label="按钮与选中色号"><input id="accentColor" name="accentColor" type="color" aria-label="按钮和选中状态颜色"></span></label>
+          <label><span>收入</span><span class="color-code-control"><input id="incomeColorHex" class="color-hex" type="text" inputmode="text" maxlength="7" aria-label="收入色号"><input id="incomeColor" name="incomeColor" type="color" aria-label="收入颜色"></span></label>
+          <label><span>支出与超支</span><span class="color-code-control"><input id="expenseColorHex" class="color-hex" type="text" inputmode="text" maxlength="7" aria-label="支出与超支色号"><input id="expenseColor" name="expenseColor" type="color" aria-label="支出和超支颜色"></span></label>
+          </div>
+        </details>
+        <p class="field-help palette-help" id="paletteHelp">选择“自定义色号”后，可输入例如 #2F6FCE 的六位色号。</p>
+        <fieldset class="background-options">
+          <legend>页面背景</legend>
+          <label><input type="radio" name="background" value="paper"><span class="background-swatch swatch-paper">米白</span></label>
+          <label><input type="radio" name="background" value="warm"><span class="background-swatch swatch-warm">暖杏</span></label>
+          <label><input type="radio" name="background" value="mint"><span class="background-swatch swatch-mint">雾蓝</span></label>
+          <label><input type="radio" name="background" value="photo"><span class="background-swatch swatch-photo">图片</span></label>
+        </fieldset>
+        <label class="field file-field">上传背景图片
+          <input id="backgroundImage" name="backgroundImage" type="file" accept="image/jpeg,image/png,image/webp">
+          <small id="backgroundImageStatus">图片只保存在当前设备</small>
+        </label>
+        <section class="background-crop-editor" id="backgroundCropEditor" aria-labelledby="cropEditorTitle" hidden>
+          <div class="crop-editor-heading"><div><strong id="cropEditorTitle">裁剪背景</strong><small>拖动图片，选择想展示的区域</small></div><output id="cropZoomValue" for="cropZoom">100%</output></div>
+          <div class="crop-frame" id="cropFrame" aria-label="背景图片裁剪区域">
+            <img id="cropImage" alt="待裁剪的背景图片" width="225" height="400">
+            <span class="crop-grid" aria-hidden="true"></span>
+          </div>
+          <label class="crop-zoom-control" for="cropZoom"><span>缩放</span><input id="cropZoom" type="range" min="1" max="3" step="0.01" value="1"></label>
+          <div class="crop-actions"><button type="button" id="cancelCropButton">取消裁剪</button><button type="button" id="applyCropButton">使用这个裁剪</button></div>
+        </section>
+        <label class="background-blur-control" for="backgroundBlur">
+          <span><strong>背景模糊度</strong><output id="backgroundBlurValue" for="backgroundBlur">0 px</output></span>
+          <input id="backgroundBlur" name="backgroundBlur" type="range" min="0" max="20" step="1" value="0">
+          <small><span>清晰</span><span>强模糊</span></small>
+        </label>
+        <label class="background-blur-control" for="backgroundOpacity">
+          <span><strong>背景透明度</strong><output id="backgroundOpacityValue" for="backgroundOpacity">100%</output></span>
+          <input id="backgroundOpacity" name="backgroundOpacity" type="range" min="20" max="100" step="5" value="100">
+          <small><span>通透</span><span>不透明</span></small>
+        </label>
+        <div class="ledger-background-setting">
+          <div><strong>本期结余卡片背景</strong><small id="ledgerCardImageStatus">当前使用主题颜色</small></div>
+          <div class="ledger-background-actions">
+            <label class="compact-file-button" for="ledgerCardImage"><input id="ledgerCardImage" type="file" accept="image/jpeg,image/png,image/webp"><span>选择图片</span></label>
+            <button type="button" class="reset-button" id="removeLedgerCardImageButton">恢复纯色</button>
+          </div>
+        </div>
+      </section>
+      </div>
+
+      <div class="settings-panel" id="settingsPanelWidget" role="tabpanel" aria-labelledby="settingsTabWidget" data-settings-panel="widget" hidden>
+      <section class="settings-section" aria-labelledby="widgetSettingsTitle">
+        <h3 id="widgetSettingsTitle">小组件设置</h3>
+        <label class="field">显示内容
+          <select id="widgetContent" name="widgetContent">
+            <option value="quick">快捷记账</option>
+            <option value="expense">快速记支出</option>
+            <option value="income">快速记收入</option>
+          </select>
+        </label>
+        <label class="widget-range-control" for="widgetFontSize"><span><strong>字体大小</strong><output id="widgetFontSizeValue" for="widgetFontSize">16</output></span><input id="widgetFontSize" name="widgetFontSize" type="range" min="12" max="20" step="1" value="16"><small><span>紧凑</span><span>醒目</span></small></label>
+        <label class="widget-range-control" for="widgetBackgroundOpacity"><span><strong>背景透明度</strong><output id="widgetBackgroundOpacityValue" for="widgetBackgroundOpacity">92%</output></span><input id="widgetBackgroundOpacity" name="widgetBackgroundOpacity" type="range" min="40" max="100" step="5" value="90"><small><span>通透</span><span>不透明</span></small></label>
+        <button type="button" class="reset-button widget-reset-button" id="resetWidgetSettingsButton">重置小组件设置</button>
+      </section>
+
+      <section class="settings-section" aria-labelledby="desktopPetTitle">
+        <h3 id="desktopPetTitle">记账桌宠</h3>
+        <div class="desktop-pet-setting">
+          <img id="desktopPetPreview" src="assets/desktop-pet/pet-chibi-pixel-peek-left-256.png" alt="当前记账桌宠预览" width="89" height="128">
+          <div class="desktop-pet-copy">
+            <strong id="desktopPetName">原桌宠</strong>
+            <small>第一次点击完整出现，再次点击直接打开快捷记账。</small>
+            <p id="desktopPetStatus" role="status" aria-live="polite">正在读取桌宠状态…</p>
+            <a id="desktopPetSource" href="https://petdex.dev" target="_blank" rel="noreferrer" hidden>查看 PetDex 来源</a>
+          </div>
+          <label class="sound-toggle desktop-pet-toggle"><input id="desktopPetEnabled" type="checkbox"><span aria-hidden="true"></span><em class="sr-only">启用记账桌宠</em></label>
+        </div>
+        <div class="petdex-customization" id="petdexCustomization" hidden>
+          <div class="petdex-customization-heading"><strong>PetDex 显示与动画</strong><small>设置只应用于当前导入的桌宠。</small></div>
+          <label class="petdex-size-control" for="petdexSizePercent">
+            <span><strong>桌宠大小</strong><output id="petdexSizePercentValue" for="petdexSizePercent">80%</output></span>
+            <input id="petdexSizePercent" name="petdexSizePercent" type="range" min="40" max="140" step="5" value="80">
+            <small><span>40%</span><span>140%</span></small>
+          </label>
+          <label class="petdex-size-control" for="petdexIdleIntervalSeconds">
+            <span><strong>待机动画间隔</strong><output id="petdexIdleIntervalSecondsValue" for="petdexIdleIntervalSeconds">30 秒</output></span>
+            <input id="petdexIdleIntervalSeconds" name="petdexIdleIntervalSeconds" type="range" min="5" max="120" step="5" value="30">
+            <small><span>5 秒</span><span>120 秒</span></small>
+          </label>
+          <fieldset class="petdex-animation-settings">
+            <legend>场景动画对应</legend>
+            <label for="petdexAnimationIdle">空闲<select id="petdexAnimationIdle" name="petdexAnimationIdle"></select></label>
+            <label for="petdexAnimationDragLeft">向左拖动<select id="petdexAnimationDragLeft" name="petdexAnimationDragLeft"></select></label>
+            <label for="petdexAnimationDragRight">向右拖动<select id="petdexAnimationDragRight" name="petdexAnimationDragRight"></select></label>
+            <label for="petdexAnimationEntryOpen">记账气泡打开<select id="petdexAnimationEntryOpen" name="petdexAnimationEntryOpen"></select></label>
+            <label for="petdexAnimationSaved">记账成功<select id="petdexAnimationSaved" name="petdexAnimationSaved"></select></label>
+          </fieldset>
+          <div class="petdex-customization-actions">
+            <button type="button" class="reset-button" id="resetPetdexSettingsButton">恢复 PetDex 默认</button>
+            <button type="button" class="reset-button petdex-apply-button" id="applyPetdexSettingsButton">应用桌宠设置</button>
+          </div>
+          <p class="petdex-import-status" id="petdexSettingsStatus" role="status" aria-live="polite">修改后点击应用，桌宠会立即重新加载。</p>
+        </div>
+        <div class="petdex-import-panel">
+          <div class="petdex-import-heading"><strong>从 PetDex 导入</strong><small>只在导入时联网，下载后保存在手机本地。</small></div>
+          <a class="petdex-official-link" id="petdexOfficialLink" href="https://petdex.dev/" target="_blank" rel="noopener noreferrer" aria-label="在浏览器中打开 PetDex 官网，获取桌宠页面链接">
+            <span>前往 PetDex 官网获取桌宠链接</span><span aria-hidden="true">↗</span>
+          </a>
+          <label class="field" for="petdexPetUrl">PetDex 页面链接
+            <input id="petdexPetUrl" type="url" inputmode="url" autocomplete="off" placeholder="https://petdex.dev/pets/yuexinmiao">
+          </label>
+          <div class="petdex-import-actions">
+            <button type="button" class="save-button" id="importPetdexButton">导入并使用</button>
+            <button type="button" class="reset-button" id="useOriginalPetButton" hidden>换回原桌宠</button>
+          </div>
+          <p class="petdex-import-status" id="petdexImportStatus" role="status" aria-live="polite">支持 PetDex Classic v1 与 Hatch v2 精灵图。</p>
+        </div>
+      </section>
+
+      <section class="settings-section" aria-labelledby="desktopShortcutTitle">
+        <h3 id="desktopShortcutTitle">桌面图标</h3>
+        <div class="desktop-shortcut-editor">
+          <div class="desktop-shortcut-preview" aria-label="桌面图标预览">
+            <img id="desktopShortcutPreviewImage" src="icon.svg" alt="" width="64" height="64">
+            <strong id="desktopShortcutPreviewName">小账本</strong>
+          </div>
+          <div class="desktop-shortcut-controls">
+            <label class="field">桌面名称
+              <input id="desktopShortcutName" name="desktopShortcutName" maxlength="20" placeholder="小账本">
+            </label>
+            <div class="desktop-shortcut-actions">
+              <label class="compact-file-button" for="desktopShortcutIcon"><input id="desktopShortcutIcon" name="desktopShortcutIcon" type="file" accept="image/jpeg,image/png,image/webp"><span>选择图标</span></label>
+              <button type="button" class="reset-button" id="useOriginalDesktopIconButton">使用原图标</button>
+            </div>
+          </div>
+        </div>
+        <p class="desktop-shortcut-status" id="desktopShortcutStatus" role="status" aria-live="polite">原应用图标会保留，自定义入口不会影响账本数据。</p>
+        <button type="button" class="reset-button desktop-shortcut-apply" id="applyDesktopShortcutButton">添加或更新到桌面</button>
+      </section>
+      </div>
+        </div>
+        </div>
+      </div>
+
+      <div class="settings-actions">
+        <button class="reset-button" id="resetAppearanceButton" type="button">恢复默认主题</button>
+        <button class="save-button" id="settingsSaveButton" type="submit">保存全部设置</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="periodReviewDialog" class="feature-dialog" aria-labelledby="periodReviewTitle">
+    <section class="feature-dialog-content">
+      <div class="dialog-head"><div><p class="eyebrow">历史账期</p><h2 id="periodReviewTitle">账期回顾</h2></div><button type="button" class="close-button" id="closePeriodReviewButton" aria-label="关闭">×</button></div>
+      <p class="feature-dialog-help">按设置的每月开始日统计。点击月份日历，可在首页查看该账期的日历和记录。</p>
+      <div class="period-review-year-nav"><button type="button" id="reviewPreviousYearButton" aria-label="上一年">‹</button><strong id="periodReviewYear"></strong><button type="button" id="reviewNextYearButton" aria-label="下一年">›</button></div>
+      <p class="period-review-year-summary" id="periodReviewYearSummary"></p>
+      <div class="period-review-calendar" id="periodReviewList" role="grid" aria-label="年度账期日历"></div>
+    </section>
+  </dialog>
+
+  <dialog id="reportsDialog" class="feature-dialog" aria-labelledby="reportsTitle">
+    <section class="feature-dialog-content">
+      <div class="dialog-head"><div><p class="eyebrow">数据分析</p><h2 id="reportsTitle">收支报表</h2></div><button type="button" class="close-button" id="closeReportsButton" aria-label="关闭">×</button></div>
+      <div class="report-period-nav"><button type="button" id="reportPreviousButton" aria-label="上一账期">‹</button><strong id="reportPeriodLabel"></strong><button type="button" id="reportNextButton" aria-label="下一账期">›</button></div>
+      <div class="report-summary" id="reportSummary"></div>
+      <section class="report-engel-card" aria-labelledby="reportEngelTitle">
+        <div class="report-engel-heading"><h3 id="reportEngelTitle">恩格尔系数</h3><span>账本估算</span></div>
+        <strong class="report-engel-value" id="reportEngelValue" aria-live="polite">暂无数据</strong>
+        <div class="report-engel-track" id="reportEngelTrack" role="meter" aria-label="餐饮支出占统计总支出的比例" aria-valuemin="0" aria-valuemax="100" hidden><span id="reportEngelBar"></span></div>
+        <dl class="report-engel-metrics"><div><dt>餐饮支出</dt><dd id="reportEngelFood"></dd></div><div><dt>统计总支出</dt><dd id="reportEngelTotal"></dd></div></dl>
+      </section>
+      <section class="report-section"><div class="report-section-head"><h3>支出结构</h3><span>分类占比</span></div><div class="report-donut-layout"><div class="report-donut" id="reportDonut" role="img" aria-label="支出分类占比图"><span><small>本期支出</small><strong id="reportDonutTotal"></strong></span></div><div class="report-donut-legend" id="reportDonutLegend"></div></div></section>
+      <section class="report-section"><div class="report-section-head"><h3>近 6 期趋势</h3><span class="report-trend-key"><i></i>收入 <i></i>支出</span></div><div class="report-trend-chart" id="reportTrendChart" aria-label="近六个账期收支趋势图"></div></section>
+      <section class="report-section"><div class="report-section-head"><h3>分类支出</h3><span id="reportExpenseTotal"></span></div><div class="report-category-list" id="reportCategoryList"></div></section>
+      <section class="report-section"><h3>本期洞察</h3><div class="report-insights" id="reportInsights"></div></section>
+    </section>
+  </dialog>
+
+  <dialog id="recurringBillsDialog" class="feature-dialog" aria-labelledby="recurringBillsTitle">
+    <section class="feature-dialog-content">
+      <div class="dialog-head"><div><p class="eyebrow">每月提醒</p><h2 id="recurringBillsTitle">定期账单</h2></div><button type="button" class="close-button" id="closeRecurringBillsButton" aria-label="关闭">×</button></div>
+      <form class="feature-create-form" id="recurringBillForm">
+        <label class="field">账单名称<input id="recurringBillName" maxlength="20" required></label>
+        <div class="feature-form-row"><label class="field">每月扣款日<input id="recurringBillDay" type="number" inputmode="numeric" min="1" max="28" required></label><label class="field">金额<input id="recurringBillAmount" type="number" inputmode="decimal" min="0.01" step="0.01" required></label></div>
+        <button type="submit" class="save-button">添加定期账单</button>
+      </form>
+      <div class="feature-data-list" id="recurringBillsList"></div>
+    </section>
+  </dialog>
+
+  <dialog id="savingsGoalsDialog" class="feature-dialog" aria-labelledby="savingsGoalsTitle">
+    <section class="feature-dialog-content">
+      <div class="dialog-head"><div><p class="eyebrow">目标计划</p><h2 id="savingsGoalsTitle">储蓄目标</h2></div><button type="button" class="close-button" id="closeSavingsGoalsButton" aria-label="关闭">×</button></div>
+      <form class="feature-create-form" id="savingsGoalForm">
+        <label class="field">目标名称<input id="savingsGoalName" maxlength="20" required></label>
+        <div class="feature-form-row"><label class="field">目标金额<input id="savingsGoalTarget" type="number" inputmode="decimal" min="0.01" step="0.01" required></label><label class="field">截止日期<input id="savingsGoalDeadline" type="date"></label></div>
+        <button type="submit" class="save-button">创建储蓄目标</button>
+      </form>
+      <div class="feature-data-list" id="savingsGoalsList"></div>
+    </section>
+  </dialog>
+
+  <dialog id="importDialog" class="feature-dialog" aria-labelledby="importDialogTitle">
+    <section class="feature-dialog-content">
+      <div class="dialog-head"><div><p class="eyebrow">数据迁移</p><h2 id="importDialogTitle">导入账单</h2></div><button type="button" class="close-button" id="closeImportButton" aria-label="关闭">×</button></div>
+      <p class="feature-dialog-help">支持“小黑记账”Excel 和完整备份 ZIP。导入前会预览记录，自动映射分类并跳过重复账单。</p>
+      <label class="excel-file-picker" for="excelImportFile">
+        <input id="excelImportFile" type="file" accept=".xlsx,.xls,.zip,application/zip">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4M5 14v5h14v-5"/></svg>
+        <span><strong>选择 Excel 或 ZIP 文件</strong><small id="excelImportFileName">尚未选择文件</small></span>
+      </label>
+      <div class="import-preview" id="excelImportPreview" hidden></div>
+      <button type="button" class="save-button" id="confirmExcelImportButton" disabled>确认导入</button>
+    </section>
+  </dialog>
+
+  <dialog class="confirm-dialog" id="deleteDialog" aria-labelledby="deleteDialogTitle" aria-describedby="deleteDialogDescription">
+    <form method="dialog" class="confirm-dialog-content">
+      <div class="confirm-dialog-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13M10 11v5M14 11v5"/></svg>
+      </div>
+      <h2 id="deleteDialogTitle">删除这笔记录？</h2>
+      <p id="deleteDialogDescription">删除后会从账本中移除，你仍可在 5 秒内撤销。</p>
+      <div class="confirm-record" id="deleteRecordPreview"></div>
+      <div class="confirm-dialog-actions">
+        <button type="button" class="confirm-cancel-button" id="cancelDeleteButton">取消</button>
+        <button type="button" class="confirm-delete-button" id="confirmDeleteButton">删除记录</button>
+      </div>
+    </form>
+  </dialog>
+
+  <template id="emptyTemplate">
+    <div class="empty-state"><div class="empty-mark">账</div><h3>还没有记录</h3><p>点击“记一笔”，开始记录今天的收支。</p></div>
+  </template>
+  <script src="vendor/xlsx.full.min.js?v=1.3.0-test2"></script>
+  <script src="vendor/fflate.min.js?v=1.3.0-test2"></script>
+  <script src="money-backup-import.js?v=1.3.0-test2"></script>
+  <script src="ledger-core.js?v=1.3.0-test30"></script>
+  <script src="ledger-catalog.js?v=1.3.0-test2"></script>
+  <script src="entry-category-picker.js?v=1.3.0-test2"></script>
+  <script src="quick-entry-native.js?v=1.3.0-test2"></script>
+  <script src="app.js?v=1.3.0-test30"></script>
+</body>
+</html>

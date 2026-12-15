@@ -1,0 +1,8 @@
+{
+  "appId": "com.pocketledger.demo",
+  "appName": "小账本",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}

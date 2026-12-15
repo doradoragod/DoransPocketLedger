@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/quick_entry_widget_button"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/quick_entry_widget_background"
+    android:clickable="true"
+    android:contentDescription="@string/quick_entry_widget_action"
+    android:gravity="center"
+    android:minHeight="48dp"
+    android:orientation="vertical"
+    android:paddingLeft="14dp"
+    android:paddingTop="7dp"
+    android:paddingRight="14dp"
+    android:paddingBottom="7dp">
+
+    <TextView
+        android:id="@+id/quick_entry_widget_title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFamily="sans"
+        android:text="记一笔"
+        android:textColor="#FFFFFFFF"
+        android:textSize="16sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/quick_entry_widget_subtitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFamily="sans"
+        android:text="快速填写账单"
+        android:textColor="#D9FFFFFF"
+        android:textSize="11sp" />
+</LinearLayout>

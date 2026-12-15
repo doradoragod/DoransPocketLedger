@@ -1,0 +1,34 @@
+# Dependencies
+node_modules/
+
+# Local Android SDK, emulators and build caches
+android-sdk/
+.android/
+.gradle/
+.idea/
+build/
+local.properties
+capacitor-cordova-android-plugins/
+
+# Local test / audit browser profiles and artifacts
+.chrome-*/
+.edge-*/
+.tmp-*/
+.playwright-cli/
+test-artifacts/
+output/
+.rollback/
+.npm-cache/
+
+# Packaging outputs
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+gradle-*.zip
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db

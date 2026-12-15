@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:fillViewport="true"
+    android:overScrollMode="never">
+
+    <LinearLayout
+        android:id="@+id/quick_entry_sheet"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingLeft="20dp"
+        android:paddingTop="12dp"
+        android:paddingRight="20dp"
+        android:paddingBottom="20dp">
+
+        <View
+            android:id="@+id/quick_entry_handle"
+            android:layout_width="36dp"
+            android:layout_height="4dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginBottom="8dp"
+            android:background="#FFD5DCE7" />
+
+        <LinearLayout
+            android:id="@+id/quick_entry_drag_header"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:contentDescription="按住并拖动记账窗口"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:fontFamily="sans"
+                android:text="快速记一笔"
+                android:textColor="#FF172033"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/quick_entry_close"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?android:attr/selectableItemBackgroundBorderless"
+                android:contentDescription="关闭"
+                android:minHeight="48dp"
+                android:minWidth="48dp"
+                android:text="×"
+                android:textAllCaps="false"
+                android:textColor="#FF536078"
+                android:textSize="24sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="4dp"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/quick_entry_expense"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_marginRight="4dp"
+                android:layout_weight="1"
+                android:minHeight="48dp"
+                android:text="支出"
+                android:textAllCaps="false"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/quick_entry_income"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_marginLeft="4dp"
+                android:layout_weight="1"
+                android:minHeight="48dp"
+                android:text="收入"
+                android:textAllCaps="false"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <EditText
+            android:id="@+id/quick_entry_amount"
+            android:layout_width="match_parent"
+            android:layout_height="72dp"
+            android:layout_marginTop="12dp"
+            android:digits="0123456789."
+            android:fontFamily="sans"
+            android:gravity="center_vertical"
+            android:hint="¥ 0.00"
+            android:inputType="numberDecimal"
+            android:maxLines="1"
+            android:paddingLeft="12dp"
+            android:paddingRight="12dp"
+            android:selectAllOnFocus="false"
+            android:textColor="#FF172033"
+            android:textColorHint="#FF8A95A8"
+            android:textSize="32sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal">
+
+            <Spinner
+                android:id="@+id/quick_entry_category"
+                android:layout_width="0dp"
+                android:layout_height="52dp"
+                android:layout_marginRight="4dp"
+                android:layout_weight="1"
+                android:contentDescription="大分类"
+                android:paddingLeft="8dp"
+                android:paddingRight="8dp" />
+
+            <Spinner
+                android:id="@+id/quick_entry_subcategory"
+                android:layout_width="0dp"
+                android:layout_height="52dp"
+                android:layout_marginLeft="4dp"
+                android:layout_weight="1"
+                android:contentDescription="细分类"
+                android:paddingLeft="8dp"
+                android:paddingRight="8dp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="8dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/quick_entry_date"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_weight="1"
+                android:gravity="left|center_vertical"
+                android:minHeight="48dp"
+                android:textAllCaps="false"
+                android:textColor="#FF39465B"
+                android:textSize="15sp" />
+        </LinearLayout>
+
+        <EditText
+            android:id="@+id/quick_entry_note"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="4dp"
+            android:hint="备注（可选）"
+            android:inputType="textCapSentences"
+            android:maxLines="1"
+            android:paddingLeft="12dp"
+            android:paddingRight="12dp"
+            android:textColor="#FF172033"
+            android:textColorHint="#FF8A95A8"
+            android:textSize="15sp" />
+
+        <Switch
+            android:id="@+id/quick_entry_include_stats"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:checked="true"
+            android:gravity="center_vertical"
+            android:minHeight="48dp"
+            android:text="计入收支统计"
+            android:textColor="#FF39465B"
+            android:textSize="14sp" />
+
+        <Switch
+            android:id="@+id/quick_entry_include_budget"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:checked="true"
+            android:gravity="center_vertical"
+            android:minHeight="48dp"
+            android:text="计入预算"
+            android:textColor="#FF39465B"
+            android:textSize="14sp" />
+
+        <Button
+            android:id="@+id/quick_entry_save"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="8dp"
+            android:minHeight="52dp"
+            android:text="保存这笔账"
+            android:textAllCaps="false"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+</ScrollView>
