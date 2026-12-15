@@ -200,6 +200,16 @@ GitHub Releases 提供以下 Debug 测试安装包：
 - [QA 验收报告](docs/QA_RELEASE_REPORT.md) — 验收结论、已知非阻断项、复测命令
 - [实现计划](docs/IMPLEMENTATION_PLAN.md)
 
+## 开发说明
+
+本项目是我自己通过 **Vibe Coding** 完成的产物，也是我第一次尝试 Vibe Coding 的作品。开发过程中使用了 AI 编程助手辅助编写代码、文档与测试，所有功能均经过我本人的实际使用与验证。
+
+## 素材声明
+
+本项目使用的素材（包括但不限于桌宠图片、图标、音效等）均来源于网络，仅用于个人学习与交流。若相关内容侵犯了您的权益，请通过 [GitHub Issues](https://github.com/doradoragod/DoransPocketLedger/issues) 告知，核实后我会立即删除。
+
+第三方开源库（Capacitor、fflate、xlsx 等）的版权归各自作者所有，遵循其自带许可证。
+
 ## 许可证
 
 本项目采用 [MIT License](LICENSE)。
